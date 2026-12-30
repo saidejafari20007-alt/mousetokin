@@ -1,24 +1,709 @@
-# Compiled class file
-*.class
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🐭⛏️ MOUSETOKN</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: Tahoma, Arial, sans-serif;
+    background: #0d0d14;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+  }
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #1a1a2e, #0d0d14);
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 70px;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: rgba(0,0,0,0.5);
+    border-bottom: 1px solid #2a2a4a;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .balance { font-size: 20px; font-weight: bold; color: #ffd700; }
+  .balance small { font-size: 10px; color: #888; display: block; }
+  .lvl-badge {
+    background: linear-gradient(135deg,#ffd700,#ff8c00);
+    color:#000; padding: 5px 12px; border-radius: 16px;
+    font-weight: bold; font-size: 13px;
+  }
+  .content { flex: 1; padding: 14px; overflow-y: auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .section-title {
+    font-size: 15px; font-weight: bold; color: #ffd700;
+    margin: 14px 0 10px; display: flex; align-items: center; gap: 6px;
+  }
+  .section-title:first-child { margin-top: 0; }
 
-# Log file
-*.log
+  .dig-info {
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(135deg, #2d1a0e, #1a0f08);
+    border: 1px solid #c9a227; border-radius: 12px;
+    padding: 10px 14px; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;
+  }
+  .dig-info .di-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: bold;
+  }
+  .dig-info .di-item .di-icon { font-size: 18px; }
+  .dig-info .di-item .di-val { color: #ffd700; }
+  .dig-info .di-item .di-lbl { color: #c9a227; font-size: 11px; }
 
-# BlueJ files
-*.ctxt
+  .equip-info {
+    background: linear-gradient(135deg, #1e3a5c, #1a1a2e);
+    border: 1px solid #3b82f6; border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 12px;
+  }
+  .equip-info-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .equip-info-top .eq-title { font-size: 13px; font-weight: bold; color: #60a5fa; }
+  .equip-info-top .eq-tokens { font-size: 16px; font-weight: bold; color: #ffd700; }
+  .equip-bar {
+    height: 10px; background: #0d0d14; border-radius: 5px; overflow: hidden;
+  }
+  .equip-fill {
+    height: 100%; background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    width: 0%; transition: width 0.3s;
+  }
+  .equip-next {
+    font-size: 11px; color: #888; margin-top: 6px; text-align: center;
+  }
 
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
+  .pick-info {
+    background: #1a1a2e; border: 1px solid #2a2a4a;
+    border-radius: 12px; padding: 10px 14px; margin-bottom: 12px;
+  }
+  .pick-top {
+    display: flex; justify-content: space-between;
+    font-size: 12px; margin-bottom: 6px;
+  }
+  .pick-top b { color: #ffd700; }
+  .pick-bar {
+    height: 10px; background: #0d0d14; border-radius: 5px; overflow: hidden;
+  }
+  .pick-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4ade80, #22c55e);
+    width: 100%; transition: width 0.3s;
+  }
+  .pick-fill.mid { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  .pick-fill.low { background: linear-gradient(90deg, #ef4444, #dc2626); }
+  .pick-broken {
+    color: #ef4444; font-weight: bold; text-align: center;
+    padding: 4px; font-size: 13px;
+  }
 
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
+  #landWrap {
+    position: relative; width: 100%; height: 420px;
+    border-radius: 16px; overflow: hidden;
+    border: 2px solid #6b4423; margin-bottom: 12px;
+    background: #87CEEB;
+  }
+  .sky {
+    position: absolute; top: 0; left: 0; right: 0; height: 38%;
+    background: linear-gradient(180deg, #87CEEB, #b0e0e6);
+  }
+  .sun {
+    position: absolute; top: 15px; right: 20px;
+    font-size: 36px; animation: sunPulse 3s infinite;
+  }
+  @keyframes sunPulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  .cloud {
+    position: absolute; font-size: 30px; opacity: 0.8;
+    animation: cloudMove 22s linear infinite;
+  }
+  @keyframes cloudMove {
+    from { transform: translateX(-100px); }
+    to { transform: translateX(500px); }
+  }
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
+  .ground {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 62%;
+    overflow: hidden;
+  }
+  .layer {
+    position: absolute; left: 0; right: 0;
+    transition: height 0.3s;
+  }
+  .layer-grass { background: linear-gradient(180deg, #4ade80, #22c55e); }
+  .layer-dirt  { background: linear-gradient(180deg, #8b5a2b, #6b4423); }
+  .layer-stone { background: linear-gradient(180deg, #6b7280, #4b5563); }
+  .layer-gold  { background: linear-gradient(180deg, #fbbf24, #d97706); }
+  .layer-diamond { background: linear-gradient(180deg, #60a5fa, #3b82f6); }
+  .layer::after {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: rgba(0,0,0,0.15);
+  }
+  .depth-marker {
+    position: absolute; right: 8px; top: 6px;
+    font-size: 10px; color: #fff; font-weight: bold;
+    background: rgba(0,0,0,0.45); padding: 2px 6px; border-radius: 8px;
+    z-index: 5;
+  }
+
+  #digHole {
+    position: absolute; bottom: 0; left: 50%;
+    transform: translateX(-50%); width: 0; height: 0;
+    background: radial-gradient(ellipse at top, #000 0%, #1a0f08 50%, transparent 100%);
+    border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+    z-index: 3; transition: width 0.3s, height 0.3s; opacity: 0;
+  }
+  #digHole.active { opacity: 1; }
+
+  .crack {
+    position: absolute; z-index: 4; pointer-events: none;
+    color: #000; font-size: 14px; font-weight: bold;
+    animation: crackAppear 0.6s ease-out forwards;
+  }
+  @keyframes crackAppear {
+    0% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); opacity: 0.7; }
+  }
+
+  #moleWrap {
+    position: absolute; bottom: 42%; left: 50%;
+    width: 100px; height: 120px; z-index: 6;
+    cursor: pointer; transform: translateX(-50%);
+    transition: bottom 0.2s;
+  }
+  #moleWrap:active { filter: brightness(1.15); }
+  #moleSVG {
+    width: 100%; height: 100%; overflow: visible;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+  }
+  #moleWrap.broken { filter: grayscale(0.8); opacity: 0.6; cursor: not-allowed; }
+
+  @keyframes legWalk {
+    0%,100% { transform: rotate(-10deg); }
+    50% { transform: rotate(10deg); }
+  }
+  @keyframes legWalk2 {
+    0%,100% { transform: rotate(10deg); }
+    50% { transform: rotate(-10deg); }
+  }
+  @keyframes bodyBob {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+  .leg-l { transform-origin: 38px 92px; animation: legWalk 0.45s infinite; }
+  .leg-r { transform-origin: 62px 92px; animation: legWalk2 0.45s infinite; }
+  .body-group { animation: bodyBob 0.45s infinite; }
+
+  .digging .body-group { animation: bodyBob 0.15s infinite !important; }
+  .digging .leg-l, .digging .leg-r { animation-play-state: paused; }
+  @keyframes pickSwing {
+    0%,100% { transform: rotate(-50deg) translateY(0); }
+    45% { transform: rotate(30deg) translateY(6px); }
+    60% { transform: rotate(20deg) translateY(4px); }
+  }
+  .digging .pick-group { animation: pickSwing 0.35s infinite !important; }
+  .digging .arm-r { animation: armDigRight 0.35s infinite !important; }
+  @keyframes armDigRight {
+    0%,100% { transform: rotate(-20deg); }
+    50% { transform: rotate(25deg); }
+  }
+  .arm-r { transform-origin: 78px 58px; transition: transform 0.2s; }
+  .pick-group { transform-origin: 80px 60px; transition: transform 0.2s; }
+
+  .dirt-fly {
+    position: absolute; font-size: 15px; pointer-events: none; z-index: 8;
+    animation: dirtFly 0.7s ease-out forwards;
+  }
+  @keyframes dirtFly {
+    0% { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(360deg) scale(0.3); opacity: 0; }
+  }
+  .dust {
+    position: absolute; font-size: 12px; pointer-events: none;
+    z-index: 7; color: #a0826d;
+    animation: dustCloud 0.8s ease-out forwards;
+  }
+  @keyframes dustCloud {
+    0% { transform: translate(0,0) scale(1); opacity: 0.8; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(2); opacity: 0; }
+  }
+  .coin-pop {
+    position: absolute; font-size: 20px; font-weight: bold;
+    color: #ffd700; pointer-events: none; z-index: 9;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    animation: coinPop 1s ease-out forwards;
+  }
+  @keyframes coinPop {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-70px) scale(1.4); opacity: 0; }
+  }
+  .impact {
+    position: absolute; width: 40px; height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, transparent 70%);
+    pointer-events: none; z-index: 7;
+    animation: impactFlash 0.3s ease-out forwards;
+  }
+  @keyframes impactFlash {
+    0% { transform: scale(0.3); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  .energy-wrap {
+    background: #1a1a2e; border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 12px;
+    border: 1px solid #2a2a4a;
+  }
+  .energy-label {
+    display: flex; justify-content: space-between;
+    font-size: 12px; margin-bottom: 6px;
+  }
+  .energy-label b { color: #ffd700; }
+  .energy-bar {
+    height: 14px; background: #0d0d14; border-radius: 7px; overflow: hidden;
+  }
+  .energy-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ffd700, #ff8c00);
+    width: 100%; transition: width 0.3s;
+  }
+  .energy-fill.low { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+  .stats-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-card {
+    background: #1a1a2e; border: 1px solid #2a2a4a;
+    border-radius: 10px; padding: 10px 6px; text-align: center;
+  }
+  .stat-card .s-icon { font-size: 18px; }
+  .stat-card .s-val { font-size: 13px; font-weight: bold; color: #ffd700; }
+  .stat-card .s-lbl { font-size: 10px; color: #888; }
+
+  .upgrade-card {
+    background: #1a1a2e; border: 1px solid #2a2a4a;
+    border-radius: 14px; padding: 14px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .upgrade-card .u-icon { font-size: 32px; }
+  .upgrade-card .u-info { flex: 1; }
+  .upgrade-card .u-name { font-size: 14px; font-weight: bold; }
+  .upgrade-card .u-desc { font-size: 11px; color: #888; margin-top: 2px; }
+  .upgrade-card .u-lvl { font-size: 11px; color: #ffd700; margin-top: 4px; }
+  .upgrade-card .u-cost { font-size: 12px; color: #ffd700; margin-top: 2px; }
+  .upgrade-card button {
+    padding: 10px 14px; border: none; border-radius: 10px;
+    font-weight: bold; font-size: 13px; cursor: pointer;
+    font-family: inherit;
+    background: linear-gradient(135deg,#ffd700,#ff8c00); color: #000;
+  }
+  .upgrade-card button:disabled { background: #333; color: #666; cursor: default; }
+  .upgrade-card button.repair-btn {
+    background: linear-gradient(135deg,#4ade80,#22c55e); color: #000;
+  }
+  .upgrade-card button.repair-btn:disabled { background: #333; color: #666; }
+
+  .task {
+    background: #1a1a2e; border: 1px solid #2a2a4a;
+    border-radius: 12px; padding: 14px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .task .t-icon { font-size: 28px; }
+  .task .t-info { flex: 1; }
+  .task .t-title { font-size: 14px; font-weight: bold; }
+  .task .t-reward { font-size: 12px; color: #ffd700; }
+  .task .t-desc { font-size: 11px; color: #888; margin-top: 2px; }
+  .task .t-btn {
+    padding: 8px 14px; border: none; border-radius: 8px;
+    font-weight: bold; font-size: 13px; cursor: pointer;
+    font-family: inherit;
+    background: linear-gradient(135deg,#ffd700,#ff8c00); color: #000;
+  }
+  .task .t-btn:disabled { background: #333; color: #666; cursor: default; }
+  .task .t-btn.claim { background: linear-gradient(135deg,#4ade80,#22c55e); }
+
+  .box-card {
+    background: linear-gradient(135deg,#3d1e5c,#1a1a2e);
+    border: 2px solid #c084fc; border-radius: 16px;
+    padding: 20px; text-align: center; margin-bottom: 12px;
+  }
+  .box-card .b-icon {
+    font-size: 60px; display: block; margin-bottom: 8px;
+    animation: float 2.5s infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-8px) rotate(3deg); }
+  }
+  .box-card .b-title { font-size: 16px; font-weight: bold; color: #ffd700; }
+  .box-card .b-desc { font-size: 12px; color: #ccc; margin-top: 6px; }
+  .box-card .b-btn {
+    margin-top: 12px; padding: 10px 24px;
+    border: none; border-radius: 10px; font-weight: bold; font-size: 14px;
+    cursor: pointer; font-family: inherit;
+    background: linear-gradient(135deg,#c084fc,#7c3aed); color: #fff;
+  }
+  .box-card .b-btn:disabled { background: #333; color: #666; }
+
+  .wheel {
+    width: 180px; height: 180px; margin: 16px auto;
+    border-radius: 50%;
+    background: conic-gradient(#ffd700 0deg 60deg, #ff8c00 60deg 120deg, #c084fc 120deg 180deg, #4ade80 180deg 240deg, #ef4444 240deg 300deg, #3b82f6 300deg 360deg);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    transition: transform 3s cubic-bezier(0.17,0.67,0.12,0.99);
+    border: 6px solid #1a1a2e;
+    box-shadow: 0 0 30px rgba(255,215,0,0.4);
+  }
+  .wheel::before {
+    content: ""; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    border-left: 10px solid transparent; border-right: 10px solid transparent;
+    border-top: 20px solid #ffd700;
+  }
+  .wheel-center {
+    width: 55px; height: 55px; background: #1a1a2e; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: bold; color: #ffd700;
+  }
+
+  .leader-row {
+    display: flex; align-items: center; gap: 10px;
+    background: #1a1a2e; padding: 12px; border-radius: 10px;
+    margin-bottom: 8px; border: 1px solid #2a2a4a;
+  }
+  .leader-row.me { border-color: #ffd700; background: rgba(255,215,0,0.1); }
+  .leader-rank { font-weight: bold; color: #ffd700; width: 28px; }
+  .leader-avatar { font-size: 22px; }
+  .leader-name { flex: 1; font-size: 14px; }
+  .leader-bal { font-size: 13px; color: #ffd700; font-weight: bold; }
+
+  .tabs {
+    display: flex; background: rgba(0,0,0,0.6);
+    border-top: 1px solid #2a2a4a;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    max-width: 480px; margin: 0 auto; z-index: 50;
+  }
+  .tab {
+    flex: 1; padding: 10px 4px; text-align: center;
+    cursor: pointer; font-size: 11px; color: #888;
+    transition: all 0.2s;
+  }
+  .tab.active { color: #ffd700; background: rgba(255,215,0,0.1); }
+  .tab .icon { font-size: 20px; display: block; margin-bottom: 2px; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    display: none; justify-content: center; align-items: center;
+    z-index: 100; padding: 20px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: #1a1a2e; border: 2px solid #ffd700; border-radius: 16px;
+    padding: 20px; max-width: 340px; width: 100%; text-align: center;
+    animation: pop 0.25s ease-out;
+  }
+  @keyframes pop {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .modal h3 { color: #ffd700; margin-bottom: 12px; }
+  .modal p { font-size: 14px; margin-bottom: 16px; color: #ccc; }
+  .modal button {
+    background: linear-gradient(135deg,#ffd700,#ff8c00);
+    color: #000; border: none; padding: 12px 24px; border-radius: 10px;
+    font-weight: bold; font-size: 15px; cursor: pointer;
+    font-family: inherit; width: 100%;
+  }
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: #ffd700; color: #000; padding: 10px 20px;
+    border-radius: 20px; font-weight: bold; font-size: 14px; z-index: 200;
+    animation: toastIn 0.3s, toastOut 0.3s 1.5s forwards;
+    pointer-events: none; max-width: 90%; text-align: center;
+  }
+  @keyframes toastIn { from { opacity:0; transform: translate(-50%,20px); } to { opacity:1; transform: translate(-50%,0); } }
+  @keyframes toastOut { to { opacity:0; transform: translate(-50%,-20px); } }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="topbar">
+    <div>
+      <div class="balance">🐭 <span id="balance">0</span> <small>MOUS</small></div>
+    </div>
+    <div class="lvl-badge">سطح <span id="level">1</span></div>
+  </div>
+
+  <div class="content">
+    <!-- LAND PAGE -->
+    <div class="page active" id="page-land">
+      <div class="dig-info">
+        <div class="di-item">
+          <span class="di-icon">📏</span>
+          <span class="di-lbl">عمق:</span>
+          <span class="di-val" id="digDepth">0</span>
+          <span class="di-lbl">متر</span>
+        </div>
+        <div class="di-item">
+          <span class="di-icon">⛏️</span>
+          <span class="di-lbl">استخراج کل:</span>
+          <span class="di-val" id="digTotal">0</span>
+        </div>
+      </div>
+
+      <div class="equip-info">
+        <div class="equip-info-top">
+          <span class="eq-title">🔧 سطح تجهیزات: <span id="equipLevelText">0</span></span>
+          <span class="eq-tokens">+<span id="tokensPerDig">5</span> توکن / کندن</span>
+        </div>
+        <div class="equip-bar">
+          <div class="equip-fill" id="equipFill"></div>
+        </div>
+        <div class="equip-next" id="equipNextText">با ارتقای تجهیزات، +۵ توکن اضافه می‌شود</div>
+      </div>
+
+      <div class="pick-info">
+        <div class="pick-top">
+          <span>⛏️ دوام کلنگ</span>
+          <b><span id="pickDurText">20</span> / <span id="pickDurMaxText">20</span></b>
+        </div>
+        <div class="pick-bar">
+          <div class="pick-fill" id="pickFill"></div>
+        </div>
+        <div class="pick-broken" id="pickBrokenText" style="display:none">💔 کلنگ شکسته! در تب ارتقا تعمیر کن</div>
+      </div>
+
+      <div id="landWrap">
+        <div class="sky"></div>
+        <div class="sun">☀️</div>
+        <div class="cloud" style="top:20px;left:-100px;animation-delay:0s">☁️</div>
+        <div class="cloud" style="top:55px;left:-100px;animation-delay:8s">☁️</div>
+        <div class="ground" id="ground"></div>
+        <div id="digHole"></div>
+
+        <div id="moleWrap">
+          <svg id="moleSVG" viewBox="0 0 110 130" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="helmetGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffd700"/>
+                <stop offset="100%" stop-color="#b8860b"/>
+              </linearGradient>
+              <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff" stop-opacity="1"/>
+                <stop offset="40%" stop-color="#ffeb3b" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#ffeb3b" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e5e7eb"/>
+                <stop offset="50%" stop-color="#9ca3af"/>
+                <stop offset="100%" stop-color="#4b5563"/>
+              </linearGradient>
+            </defs>
+
+            <g class="body-group">
+              <ellipse cx="55" cy="80" rx="30" ry="28" fill="#6b4e3a"/>
+              <ellipse cx="55" cy="86" rx="18" ry="16" fill="#a0826d"/>
+
+              <g class="leg-l">
+                <path d="M 45 100 Q 42 112 44 120" stroke="#6b4e3a" stroke-width="10" stroke-linecap="round" fill="none"/>
+                <ellipse cx="44" cy="122" rx="7" ry="4.5" fill="#a0826d"/>
+                <line x1="40" y1="125" x2="39" y2="128" stroke="#2d1a0e" stroke-width="1.4" stroke-linecap="round"/>
+                <line x1="44" y1="126" x2="44" y2="129" stroke="#2d1a0e" stroke-width="1.4" stroke-linecap="round"/>
+              <!-- در <head> -->
+<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+<div id="ton-connect-container"></div>
+<button id="payWithTonBtn" onclick="payWithTon()" disabled style="
+  background: linear-gradient(135deg,#0098ea,#0077b6);
+  color: #fff; border: none; padding: 14px;
+  border-radius: 12px; font-weight: bold; font-size: 15px;
+  cursor: pointer; width: 100%; font-family: inherit;
+  margin-bottom: 10px;
+">💎 اتصال کیف پول و پرداخت ۰.۳ TON</button>
+// ================= TON CONNECT =================
+const TON_RECEIVER = "UQCz9fbvgosBRXZcqhG7OIQ5v8EUwlkfwPbl336jloTNrJkt";
+const TON_AMOUNT = 0.3;
+
+let tonConnectUI = null;
+let userWallet = null;
+
+function initTonConnect() {
+  if (typeof TonConnectUI === "undefined") return;
+  
+  tonConnectUI = new TonConnectUI({
+    manifestUrl: window.location.origin + "/tonconnect-manifest.json"
+  });
+
+  tonConnectUI.onStatusChange((wallet) => {
+    if (wallet) {
+      userWallet = wallet.account.address;
+      document.getElementById("payWithTonBtn").disabled = false;
+      document.getElementById("payWithTonBtn").textContent = "💎 پرداخت ۰.۳ TON";
+      
+      // ذخیره کیف پول در بک‌اند
+      if (state.telegramId) {
+        fetch(`/api/user/${state.telegramId}/wallet`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ wallet: userWallet })
+        });
+      }
+    } else {
+      userWallet = null;
+      document.getElementById("payWithTonBtn").disabled = true;
+      document.getElementById("payWithTonBtn").textContent = "💎 اتصال کیف پول";
+    }
+  });
+}
+
+async function payWithTon() {
+  if (!tonConnectUI) {
+    toast("لطفاً ابتدا کیف پول را وصل کن");
+    return;
+  }
+
+  try {
+    const transaction = {
+      validUntil: Math.floor(Date.now() / 1000) + 300,
+      messages: [{
+        address: TON_RECEIVER,
+        amount: (TON_AMOUNT * 1e9).toString()
+      }]
+    };
+
+    const result = await tonConnectUI.sendTransaction(transaction);
+    
+    // ارسال BOC به بک‌اند
+    const response = await fetch("/api/payment/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        telegramId: state.telegramId,
+        boc: result.boc
+      })
+    });
+
+    const data = await response.json();
+    
+    if (data.verified) {
+      state.isActivated = true;
+      state.balance += 500;
+      saveState();
+      hidePaymentScreen();
+      showModal("✅ پرداخت تأیید شد!", "۵۰۰ MOUS پاداش گرفتی! 🎉");
+      updateUI();
+    } else {
+      toast("پرداخت در حال بررسی... لطفاً چند لحظه صبر کن");
+      // دوباره بررسی کن
+      setTimeout(checkPaymentFromBackend, 5000);
+    }
+  } catch (error) {
+    if (error.code === 300) {
+      toast("پرداخت لغو شد");
+    } else {
+      toast("خطا: " + error.message);
+    }
+  }
+}
+
+async function checkPaymentFromBackend() {
+  try {
+    const response = await fetch("/api/payment/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ telegramId: state.telegramId })
+    });
+    const data = await response.json();
+    if (data.verified) {
+      state.isActivated = true;
+      state.balance += 500;
+      saveState();
+      hidePaymentScreen();
+      showModal("✅ پرداخت تأیید شد!", "۵۰۰ MOUS پاداش گرفتی! 🎉");
+      updateUI();
+    }
+  } catch (error) {
+    console.error("Verify error:", error);
+  }
+}
+// در INIT
+function getTelegramId() {
+  if (window.Telegram && window.Telegram.WebApp) {
+    const user = window.Telegram.WebApp.initDataUnsafe?.user;
+    if (user) return user.id.toString();
+  }
+  // برای تست: یک ID ثابت
+  return "test_user_123";
+}
+
+state.telegramId = getTelegramId();
+async function loadUserFromBackend() {
+  try {
+    const response = await fetch(`/api/user/${state.telegramId}`);
+    const user = await response.json();
+    state.balance = user.balance;
+    state.isActivated = user.is_activated;
+    state.telegramId = user.telegram_id;
+    updateUI();
+  } catch (error) {
+    console.error("Load user error:", error);
+  }
+}
+
+// در INIT
+loadUserFromBackend();
+async function saveToBackend() {
+  if (!state.telegramId) return;
+  try {
+    await fetch("/api/game/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        telegramId: state.telegramId,
+        balance: state.balance,
+        equipLevel: state.equipLevel,
+        energyLevel: state.energyLevel,
+        depth: state.depth,
+        totalMined: state.totalMined
+      })
+    });
+  } catch (error) {
+    console.error("Save error:", error);
+  }
+}
+
+// در saveState
+function saveState() {
+  state.lastSave = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  saveToBackend(); // ذخیره در بک‌اند
+}
+const TASKS = [
+  // ... ماموریت‌های قبلی ...
+  { 
+    id: "ton_payment", 
+    icon: "💎", 
+    title: "پرداخت ۰.۳ TON (فعال‌سازی)", 
+    reward: 500, 
+    url: "", 
+    wait: 0, 
+    check: () => state.isActivated 
+  }
+];
