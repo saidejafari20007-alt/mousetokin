@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🐭⛏️ MOUSETOKN</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: Tahoma, Arial, sans-serif;
+    background: #0d0d14;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+  }
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #1a1a2e, #0d0d14);
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 70px;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: rgba(0,0,0,0.5);
+    border-bottom: 1px solid #2a2a4a;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .balance { font-size: 20px; font-weight: bold; color: #ffd700; }
+  .balance small { font-size: 10px; color: #888; display: block; }
+  .lvl-badge {
+    background: linear-gradient(135deg,#ffd700,#ff8c00);
+    color:#000; padding: 5px 12px; border-radius: 16px;
+    font-weight: bold; font-size: 13px;
+  }
+  .content { flex: 1; padding: 14px; overflow-y: auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .section-title {
+    font-size: 15px; font-weight: bold; color: #ffd700;
+    margin: 14px 0 10px; display: flex; align-items: center; gap: 6px;
+  }
+  .section-title:first-child { margin-top: 0; }
+
+  .dig-info {
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(135deg, #2d1a0e, #1a0f08);
+    border: 1px solid #c9a227; border-radius: 12px;
+    padding: 10px 14px; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;
+  }
+  .dig-info .di-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: bold;
+  }
+  .dig-info .di-item .di-icon { font-size: 18px; }
+  .dig-info .di-item .di-val { color: #ffd700; }
+  .dig-info .di-item .di-lbl { color: #c9a227; font-size: 11px; }
+
+  .equip-info {
+    background: linear-gradient(135deg, #1e3a5c, #1a1a2e);
+    border: 1px solid #3b82f6; border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 12px;
+  }
+  .equip-info-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .equip-info-top .eq-title { font-size: 13px; font-weight: bold; color: #60a5fa; }
+  .equip-info-top .eq-tokens { font-size: 16px; font-weight: bold; color: #ffd700; }
+  .equip-bar {
+    height: 10px; background: #0d0d14; border-radius: 5px; overflow: hidden;
+  }
+  .equip-fill {
+    height: 100%; background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    width: 0%; transition: width 0.3s;
+  }
+  .equip-next {
+    font-size: 11px; color: #888; margin-top: 6px; text-align: center;
+  }
+
+  .pick-info {
+    background: #1a1a2e; border: 1px solid #2a2a4a;
+    border-radius: 12px; padding: 10px 14px; margin-bottom: 12px;
+  }
+  .pick-top {
+    display: flex; justify-content: space-between;
+    font-size: 12px; margin-bottom: 6px;
+  }
+  .pick-top b { color: #ffd700; }
+  .pick-bar {
+    height: 10px; background: #0d0d14; border-radius: 5px; overflow: hidden;
+  }
+  .pick-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4ade80, #22c55e);
+    width: 100%; transition: width 0.3s;
+  }
+  .pick-fill.mid { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  .pick-fill.low { background: linear-gradient(90deg, #ef4444, #dc2626); }
+  .pick-broken {
+    color: #ef4444; font-weight: bold; text-align: center;
+    padding: 4px; font-size: 13px;
+  }
+
+  #landWrap {
+    position: relative; width: 100%; height: 420px;
+    border-radius: 16px; overflow: hidden;
+    border: 2px solid #6b4423; margin-bottom: 12px;
+    background: #87CEEB;
+  }
+  .sky {
+    position: absolute; top: 0; left: 0; right: 0; height: 38%;
+    background: linear-gradient(180deg, #87CEEB, #b0e0e6);
+  }
+  .sun {
+    position: absolute; top: 15px; right: 20px;
+    font-size: 36px; animation: sunPulse 3s infinite;
+  }
+  @keyframes sunPulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  .cloud {
+    position: absolute; font-size: 30px; opacity: 0.8;
+    animation: cloudMove 22s linear infinite;
+  }
+  @keyframes cloudMove {
+    from { transform: translateX(-100px); }
+    to { transform: translateX(500px); }
+  }
+
+  .ground {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 62%;
+    overflow: hidden;
+  }
+  .layer {
+    position: absolute; left: 0; right: 0;
+    transition: height 0.3s;
+  }
+  .layer-grass { background: linear-gradient(180deg, #4ade80, #22c55e); }
+  .layer-dirt  { background: linear-gradient(180deg, #8b5a2b, #6b4423); }
+  .layer-stone { background: linear-gradient(180deg, #6b7280, #4b5563); }
+  .layer-gold  { background: linear-gradient(180deg, #fbbf24, #d97706); }
+  .layer-diamond { background: linear-gradient(180deg, #60a5fa, #3b82f6); }
+  .layer::after {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: rgba(0,0,0,0.15);
+  }
+  .depth-marker {
+    position: absolute; right: 8px; top: 6px;
+    font-size: 10px; color: #fff; font-weight: bold;
+    background: rgba(0,0,0,0.45); padding: 2px 6px; border-radius: 8px;
+    z-index: 5;
+  }
+
+  #digHole {
+    position: absolute; bottom: 0; left: 50%;
+    transform: translateX(-50%); width: 0; height: 0;
+    background: radial-gradient(ellipse at top, #000 0%, #1a0f08 50%, transparent 100%);
+    border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+    z-index: 3; transition: width 0.3s, height 0.3s; opacity: 0;
+  }
+  #digHole.active { opacity: 1; }
+
+  .crack {
+    position: absolute; z-index: 4; pointer-events: none;
+    color: #000; font-size: 14px; font-weight: bold;
+    animation: crackAppear 0.6s ease-out forwards;
+  }
+  @keyframes crackAppear {
+    0% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); opacity: 0.7; }
+  }
+
+  #moleWrap {
+    position: absolute; bottom: 42%; left: 50%;
+    width: 100px; height: 120px; z-index: 6;
+    cursor: pointer; transform: translateX(-50%);
+    transition: bottom 0.2s;
+  }
+  #moleWrap:active { filter: brightness(1.15); }
+  #moleSVG {
+    width: 100%; height: 100%; overflow: visible;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+  }
+  #moleWrap.broken { filter: grayscale(0.8); opacity: 0.6; cursor: not-allowed; }
+
+  @keyframes legWalk {
+    0%,100% { transform: rotate(-10deg); }
+    50% { transform: rotate(10deg); }
+  }
+  @keyframes legWalk2 {
+    0%,100% { transform: rotate(10deg); }
+    50% { transform: rotate(-10deg); }
+  }
+  @keyframes bodyBob {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+  .leg-l { transform-origin: 38px 92px; animation: legWalk 0.45s infinite; }
+  .leg-r { transform-origin: 62px 92px; animation: legWalk2 0.45s infinite; }
+  .body-group { animation: bodyBob 0.45s infinite; }
+
+  .digging .body-group { animation: bodyBob 0.15s infinite !important; }
+  .digging .leg-l, .digging .leg-r { animation-play-state: paused; }
+  @keyframes pickSwing {
+    0%,100% { transform: rotate(-50deg) translateY(0); }
+    45% { transform: rotate(30deg) translateY(6px); }
+    60% { transform: rotate(20deg) translateY(4px); }
+  }
+  .digging .pick-group { animation: pickSwing 0.35s infinite !important; }
+  .digging .arm-r { animation: armDigRight 0.35s infinite !important; }
+  @keyframes armDigRight {
+    0%,100% { transform: rotate(-20deg); }
+    50% { transform: rotate(25deg); }
+  }
+  .arm-r { transform-origin: 78px 58px; transition: transform 0.2s; }
+  .pick-group { transform-origin: 80px 60px; transition: transform 0.2s; }
+
+  .dirt-fly {
+    position: absolute; font-size: 15px; pointer-events: none; z-index: 8;
+    animation: dirtFly 0.7s ease-out forwards;
+  }
+  @keyframes dirtFly {
+    0% { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(360deg) scale(0.3); opacity: 0; }
+  }
+  .dust {
+    position: absolute; font-size: 12px; pointer-events: none;
+    z-index: 7; color: #a0826d;
+    animation: dustCloud 0.8s ease-out forwards;
+  }
+  @keyframes dustCloud {
+    0% { transform: translate(0,0) scale(1); opacity: 0.8; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(2); opacity: 0; }
+  }
+  .coin-pop {
+    position: absolute; font-size: 20px; font-weight: bold;
+    color: #ffd700; pointer-events: none; z-index: 9;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    animation: coinPop 1s ease-out forwards;
+  }
+  @keyframes coinPop {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-70px) scale(1.4); opacity: 0; }
+  }
+  .impact {
+    position: absolute; width: 40px; height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, transparent 70%);
+    pointer-events: none; z-index: 7;
+    animation: impactFlash 0.3s ease-out forwards;
+  }
+  @keyframes impactFlash {
+    0% { transform: scale(0.3); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  .energy-wrap {
+    background: #1a1a2e; border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 12px;
+    border: 1px solid #2a2a4a;
+  }
+  .energy-label {
+    display: flex; justify-content: space-between;
+    font-size: 12px; margin-bottom: 6px;
+  }
+  .energy-label b { color: #ffd700; }
+  .energy-bar {
+    height: 14px; background: #0d0d14; border-radius: 7px; overflow: hidden;
+  }
+  .energy-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ffd700, #ff8c00);
+    width: 100%; transition: width 0.3s;
+  }
+  .energy-fill.low { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+  .stats-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-card {
+    background: #1a1a2e; border: 1px solid #2a2a4a;
+    border-radius: 10px; padding: 10px 6px; text-align: center;
+  }
+  .stat-card .s-icon { font-size: 18px; }
+  .stat-card .s-val { font-size: 13px; font-weight: bold; color: #ffd700; }
+  .stat-card .s-lbl { font-size: 10px; color: #888; }
+
+  .upgrade-card {
+    background: #1a1a2e; border: 1px solid #2a2a4a;
+    border-radius: 14px; padding: 14px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .upgrade-card .u-icon { font-size: 32px; }
+  .upgrade-card .u-info { flex: 1; }
+  .upgrade-card .u-name { font-size: 14px; font-weight: bold; }
+  .upgrade-card .u-desc { font-size: 11px; color: #888; margin-top: 2px; }
+  .upgrade-card .u-lvl { font-size: 11px; color: #ffd700; margin-top: 4px; }
+  .upgrade-card .u-cost { font-size: 12px; color: #ffd700; margin-top: 2px; }
+  .upgrade-card button {
+    padding: 10px 14px; border: none; border-radius: 10px;
+    font-weight: bold; font-size: 13px; cursor: pointer;
+    font-family: inherit;
+    background: linear-gradient(135deg,#ffd700,#ff8c00); color: #000;
+  }
+  .upgrade-card button:disabled { background: #333; color: #666; cursor: default; }
+  .upgrade-card button.repair-btn {
+    background: linear-gradient(135deg,#4ade80,#22c55e); color: #000;
+  }
+  .upgrade-card button.repair-btn:disabled { background: #333; color: #666; }
+
+  .task {
+    background: #1a1a2e; border: 1px solid #2a2a4a;
+    border-radius: 12px; padding: 14px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .task .t-icon { font-size: 28px; }
+  .task .t-info { flex: 1; }
+  .task .t-title { font-size: 14px; font-weight: bold; }
+  .task .t-reward { font-size: 12px; color: #ffd700; }
+  .task .t-desc { font-size: 11px; color: #888; margin-top: 2px; }
+  .task .t-btn {
+    padding: 8px 14px; border: none; border-radius: 8px;
+    font-weight: bold; font-size: 13px; cursor: pointer;
+    font-family: inherit;
+    background: linear-gradient(135deg,#ffd700,#ff8c00); color: #000;
+  }
+  .task .t-btn:disabled { background: #333; color: #666; cursor: default; }
+  .task .t-btn.claim { background: linear-gradient(135deg,#4ade80,#22c55e); }
+
+  .box-card {
+    background: linear-gradient(135deg,#3d1e5c,#1a1a2e);
+    border: 2px solid #c084fc; border-radius: 16px;
+    padding: 20px; text-align: center; margin-bottom: 12px;
+  }
+  .box-card .b-icon {
+    font-size: 60px; display: block; margin-bottom: 8px;
+    animation: float 2.5s infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-8px) rotate(3deg); }
+  }
+  .box-card .b-title { font-size: 16px; font-weight: bold; color: #ffd700; }
+  .box-card .b-desc { font-size: 12px; color: #ccc; margin-top: 6px; }
+  .box-card .b-btn {
+    margin-top: 12px; padding: 10px 24px;
+    border: none; border-radius: 10px; font-weight: bold; font-size: 14px;
+    cursor: pointer; font-family: inherit;
+    background: linear-gradient(135deg,#c084fc,#7c3aed); color: #fff;
+  }
+  .box-card .b-btn:disabled { background: #333; color: #666; }
+
+  .wheel {
+    width: 180px; height: 180px; margin: 16px auto;
+    border-radius: 50%;
+    background: conic-gradient(#ffd700 0deg 60deg, #ff8c00 60deg 120deg, #c084fc 120deg 180deg, #4ade80 180deg 240deg, #ef4444 240deg 300deg, #3b82f6 300deg 360deg);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    transition: transform 3s cubic-bezier(0.17,0.67,0.12,0.99);
+    border: 6px solid #1a1a2e;
+    box-shadow: 0 0 30px rgba(255,215,0,0.4);
+  }
+  .wheel::before {
+    content: ""; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    border-left: 10px solid transparent; border-right: 10px solid transparent;
+    border-top: 20px solid #ffd700;
+  }
+  .wheel-center {
+    width: 55px; height: 55px; background: #1a1a2e; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: bold; color: #ffd700;
+  }
+
+  .leader-row {
+    display: flex; align-items: center; gap: 10px;
+    background: #1a1a2e; padding: 12px; border-radius: 10px;
+    margin-bottom: 8px; border: 1px solid #2a2a4a;
+  }
+  .leader-row.me { border-color: #ffd700; background: rgba(255,215,0,0.1); }
+  .leader-rank { font-weight: bold; color: #ffd700; width: 28px; }
+  .leader-avatar { font-size: 22px; }
+  .leader-name { flex: 1; font-size: 14px; }
+  .leader-bal { font-size: 13px; color: #ffd700; font-weight: bold; }
+
+  .tabs {
+    display: flex; background: rgba(0,0,0,0.6);
+    border-top: 1px solid #2a2a4a;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    max-width: 480px; margin: 0 auto; z-index: 50;
+  }
+  .tab {
+    flex: 1; padding: 10px 4px; text-align: center;
+    cursor: pointer; font-size: 11px; color: #888;
+    transition: all 0.2s;
+  }
+  .tab.active { color: #ffd700; background: rgba(255,215,0,0.1); }
+  .tab .icon { font-size: 20px; display: block; margin-bottom: 2px; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    display: none; justify-content: center; align-items: center;
+    z-index: 100; padding: 20px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: #1a1a2e; border: 2px solid #ffd700; border-radius: 16px;
+    padding: 20px; max-width: 340px; width: 100%; text-align: center;
+    animation: pop 0.25s ease-out;
+  }
+  @keyframes pop {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .modal h3 { color: #ffd700; margin-bottom: 12px; }
+  .modal p { font-size: 14px; margin-bottom: 16px; color: #ccc; }
+  .modal button {
+    background: linear-gradient(135deg,#ffd700,#ff8c00);
+    color: #000; border: none; padding: 12px 24px; border-radius: 10px;
+    font-weight: bold; font-size: 15px; cursor: pointer;
+    font-family: inherit; width: 100%;
+  }
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: #ffd700; color: #000; padding: 10px 20px;
+    border-radius: 20px; font-weight: bold; font-size: 14px; z-index: 200;
+    animation: toastIn 0.3s, toastOut 0.3s 1.5s forwards;
+    pointer-events: none; max-width: 90%; text-align: center;
+  }
+  @keyframes toastIn { from { opacity:0; transform: translate(-50%,20px); } to { opacity:1; transform: translate(-50%,0); } }
+  @keyframes toastOut { to { opacity:0; transform: translate(-50%,-20px); } }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="topbar">
+    <div>
+      <div class="balance">🐭 <span id="balance">0</span> <small>MOUS</small></div>
+    </div>
+    <div class="lvl-badge">سطح <span id="level">1</span></div>
+  </div>
+
+  <div class="content">
+    <!-- LAND PAGE -->
+    <div class="page active" id="page-land">
+      <div class="dig-info">
+        <div class="di-item">
+          <span class="di-icon">📏</span>
+          <span class="di-lbl">عمق:</span>
+          <span class="di-val" id="digDepth">0</span>
+          <span class="di-lbl">متر</span>
+        </div>
+        <div class="di-item">
+          <span class="di-icon">⛏️</span>
+          <span class="di-lbl">استخراج کل:</span>
+          <span class="di-val" id="digTotal">0</span>
+        </div>
+      </div>
+
+      <div class="equip-info">
+        <div class="equip-info-top">
+          <span class="eq-title">🔧 سطح تجهیزات: <span id="equipLevelText">0</span></span>
+          <span class="eq-tokens">+<span id="tokensPerDig">5</span> توکن / کندن</span>
+        </div>
+        <div class="equip-bar">
+          <div class="equip-fill" id="equipFill"></div>
+        </div>
+        <div class="equip-next" id="equipNextText">با ارتقای تجهیزات، +۵ توکن اضافه می‌شود</div>
+      </div>
+
+      <div class="pick-info">
+        <div class="pick-top">
+          <span>⛏️ دوام کلنگ</span>
+          <b><span id="pickDurText">20</span> / <span id="pickDurMaxText">20</span></b>
+        </div>
+        <div class="pick-bar">
+          <div class="pick-fill" id="pickFill"></div>
+        </div>
+        <div class="pick-broken" id="pickBrokenText" style="display:none">💔 کلنگ شکسته! در تب ارتقا تعمیر کن</div>
+      </div>
+
+      <div id="landWrap">
+        <div class="sky"></div>
+        <div class="sun">☀️</div>
+        <div class="cloud" style="top:20px;left:-100px;animation-delay:0s">☁️</div>
+        <div class="cloud" style="top:55px;left:-100px;animation-delay:8s">☁️</div>
+        <div class="ground" id="ground"></div>
+        <div id="digHole"></div>
+
+        <div id="moleWrap">
+          <svg id="moleSVG" viewBox="0 0 110 130" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="helmetGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffd700"/>
+                <stop offset="100%" stop-color="#b8860b"/>
+              </linearGradient>
+              <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff" stop-opacity="1"/>
+                <stop offset="40%" stop-color="#ffeb3b" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#ffeb3b" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e5e7eb"/>
+                <stop offset="50%" stop-color="#9ca3af"/>
+                <stop offset="100%" stop-color="#4b5563"/>
+              </linearGradient>
+            </defs>
+
+            <g class="body-group">
+              <ellipse cx="55" cy="80" rx="30" ry="28" fill="#6b4e3a"/>
+              <ellipse cx="55" cy="86" rx="18" ry="16" fill="#a0826d"/>
+
+              <g class="leg-l">
+                <path d="M 45 100 Q 42 112 44 120" stroke="#6b4e3a" stroke-width="10" stroke-linecap="round" fill="none"/>
+                <ellipse cx="44" cy="122" rx="7" ry="4.5" fill="#a0826d"/>
+                <line x1="40" y1="125" x2="39" y2="128" stroke="#2d1a0e" stroke-width="1.4" stroke-linecap="round"/>
+                <line x1="44" y1="126" x2="44" y2="129" stroke="#2d1a0e" stroke-width="1.4" stroke-linecap="round"/>
+                <line x1="48" y1="125" x2="49" y2="128" stroke="#2d1a0e" stroke-width="1.4" stroke-linecap="round"/>
+              </g>
+              <g class="leg-r">
+                <path d="M 65 100 Q 68 112 66 120" stroke="#6b4e3a" stroke-width="10" stroke-linecap="round" fill="none"/>
+                <ellipse cx="66" cy="122" rx="7" ry="4.5" fill="#a0826d"/>
+                <line x1="62" y1="125" x2="61" y2="128" stroke="#2d1a0e" stroke-width="1.4" stroke-linecap="round"/>
+                <line x1="66" y1="126" x2="66" y2="129" stroke="#2d1a0e" stroke-width="1.4" stroke-linecap="round"/>
+                <line x1="70" y1="125" x2="71" y2="128" stroke="#2d1a0e" stroke-width="1.4" stroke-linecap="round"/>
+              </g>
+
+              <path d="M 28 75 Q 18 85 20 98" stroke="#6b4e3a" stroke-width="9" stroke-linecap="round" fill="none"/>
+              <circle cx="20" cy="100" r="5.5" fill="#a0826d"/>
+              <line x1="17" y1="103" x2="16" y2="108" stroke="#2d1a0e" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="20" y1="104" x2="20" y2="109" stroke="#2d1a0e" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="23" y1="103" x2="24" y2="108" stroke="#2d1a0e" stroke-width="1.5" stroke-linecap="round"/>
+
+              <circle cx="34" cy="30" r="9" fill="#6b4e3a"/>
+              <circle cx="34" cy="30" r="5" fill="#d4a574"/>
+              <circle cx="76" cy="30" r="9" fill="#6b4e3a"/>
+              <circle cx="76" cy="30" r="5" fill="#d4a574"/>
+
+              <ellipse cx="55" cy="48" rx="24" ry="22" fill="#6b4e3a"/>
+              <ellipse cx="55" cy="58" rx="13" ry="10" fill="#a0826d"/>
+              <circle cx="55" cy="54" r="3.8" fill="#2d1a0e"/>
+              <line x1="55" y1="58" x2="35" y2="53" stroke="#2d1a0e" stroke-width="1.2"/>
+              <line x1="55" y1="58" x2="35" y2="60" stroke="#2d1a0e" stroke-width="1.2"/>
+              <line x1="55" y1="58" x2="75" y2="53" stroke="#2d1a0e" stroke-width="1.2"/>
+              <line x1="55" y1="58" x2="75" y2="60" stroke="#2d1a0e" stroke-width="1.2"/>
+              <circle cx="46" cy="45" r="4.5" fill="#fff"/>
+              <circle cx="64" cy="45" r="4.5" fill="#fff"/>
+              <circle cx="47" cy="46" r="2.4" fill="#1a0f08"/>
+              <circle cx="65" cy="46" r="2.4" fill="#1a0f08"/>
+              <circle cx="47.5" cy="45.5" r="0.8" fill="#fff"/>
+              <circle cx="65.5" cy="45.5" r="0.8" fill="#fff"/>
+
+              <path d="M 31 30 Q 31 8 55 8 Q 79 8 79 30 Z" fill="url(#helmetGrad)" stroke="#8b6914" stroke-width="1.5"/>
+              <ellipse cx="55" cy="31" rx="27" ry="4" fill="#b8860b" stroke="#8b6914" stroke-width="1"/>
+              <line x1="55" y1="8" x2="55" y2="30" stroke="#8b6914" stroke-width="1.5"/>
+              <rect x="50" y="14" width="10" height="10" rx="2" fill="#4b5563" stroke="#2d1a0e" stroke-width="1"/>
+              <circle cx="55" cy="19" r="9" fill="url(#lampGlow)" opacity="0.9"/>
+              <circle cx="55" cy="19" r="4" fill="#ffeb3b"/>
+              <circle cx="55" cy="19" r="2" fill="#fff"/>
+              <path d="M 55 19 L 85 75 L 25 75 Z" fill="url(#lampGlow)" opacity="0.15" pointer-events="none"/>
+            </g>
+
+            <g class="arm-r">
+              <path d="M 82 75 Q 92 85 90 98" stroke="#6b4e3a" stroke-width="9" stroke-linecap="round" fill="none"/>
+            </g>
+
+            <g class="pick-group">
+              <line x1="88" y1="95" x2="88" y2="35" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/>
+              <path d="M 70 40 Q 88 32 106 40 Q 100 36 95 35 L 88 33 L 81 35 Q 76 36 70 40 Z"
+                    fill="url(#metalGrad)" stroke="#4b5563" stroke-width="1"/>
+              <circle cx="71" cy="39" r="1.5" fill="#fff" opacity="0.8"/>
+              <circle cx="105" cy="39" r="1.5" fill="#fff" opacity="0.8"/>
+              <circle cx="88" cy="95" r="6" fill="#a0826d"/>
+              <line x1="84" y1="99" x2="83" y2="104" stroke="#2d1a0e" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="88" y1="100" x2="88" y2="105" stroke="#2d1a0e" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="92" y1="99" x2="93" y2="104" stroke="#2d1a0e" stroke-width="1.5" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="energy-wrap">
+        <div class="energy-label">
+          <span>⚡ انرژی</span>
+          <b><span id="energyText">100</span> / <span id="energyMaxText">100</span></b>
+        </div>
+        <div class="energy-bar">
+          <div class="energy-fill" id="energyFill"></div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="s-icon">⛏️</div>
+          <div class="s-val" id="statPower">5</div>
+          <div class="s-lbl">توکن هر کندن</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-icon">🔧</div>
+          <div class="s-val" id="statEquip">0</div>
+          <div class="s-lbl">سطح تجهیزات</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-icon">📏</div>
+          <div class="s-val" id="statDepth">0</div>
+          <div class="s-lbl">عمق (متر)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPGRADE PAGE -->
+    <div class="page" id="page-upgrade">
+      <div class="section-title">🔧 ارتقاء تجهیزات</div>
+      <div id="upgradeList"></div>
+    </div>
+
+    <!-- TASKS PAGE -->
+    <div class="page" id="page-tasks">
+      <div class="section-title">🎯 ماموریت‌ها</div>
+      <div id="tasksList"></div>
+    </div>
+
+    <!-- BOX PAGE -->
+    <div class="page" id="page-box">
+      <div class="box-card">
+        <span class="b-icon">🎁</span>
+        <div class="b-title">جعبه شانس روزانه</div>
+        <div class="b-desc" id="boxDesc">هر ۲۴ ساعت یک بار</div>
+        <button class="b-btn" id="boxBtn" onclick="openBox()">باز کردن</button>
+      </div>
+      <div class="section-title">🎡 چرخ شانس</div>
+      <div class="wheel" id="wheel">
+        <div class="wheel-center">🎁</div>
+      </div>
+      <div style="text-align:center">
+        <button id="wheelBtn" onclick="spinWheel()" style="background:linear-gradient(135deg,#ffd700,#ff8c00);color:#000;padding:12px 32px;border:none;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit">چرخش</button>
+        <div style="font-size:11px;color:#888;margin-top:8px" id="wheelCD"></div>
+      </div>
+    </div>
+
+    <!-- INVITE PAGE -->
+    <div class="page" id="page-invite">
+      <div class="section-title">👥 دعوت از دوستان</div>
+      <div class="box-card" style="background:linear-gradient(135deg,#1e3a5c,#1a1a2e);border-color:#3b82f6">
+        <span class="b-icon" style="font-size:48px">🔗</span>
+        <div class="b-title" style="color:#60a5fa">لینک دعوت شما</div>
+        <div class="b-desc">هر دوست = <b style="color:#ffd700">+1000 MOUS</b></div>
+        <div style="background:#0d0d14;padding:10px;border-radius:8px;margin:12px 0;font-size:11px;word-break:break-all;color:#60a5fa" id="inviteLink"></div>
+        <button class="b-btn" onclick="copyInvite()" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">کپی لینک</button>
+      </div>
+      <div class="section-title">🏆 جدول امتیازات</div>
+      <div id="leaderboard"></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('land', this)">
+      <span class="icon">⛏️</span>زمین
+    </div>
+    <div class="tab" onclick="switchTab('upgrade', this)">
+      <span class="icon">🔧</span>ارتقا
+    </div>
+    <div class="tab" onclick="switchTab('tasks', this)">
+      <span class="icon">🎯</span>ماموریت
+    </div>
+    <div class="tab" onclick="switchTab('box', this)">
+      <span class="icon">🎁</span>جایزه
+    </div>
+    <div class="tab" onclick="switchTab('invite', this)">
+      <span class="icon">👥</span>دعوت
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <button onclick="closeModal()">باشه</button>
+  </div>
+</div>
+
+<script>
+// ================= STATE =================
+const STORAGE_KEY = "mousetokn_state_v10";
+let state = {
+  balance: 0, level: 1,
+  energy: 100, maxEnergy: 100, regenRate: 0.5,
+  depth: 0,
+  totalMined: 0,
+  equipLevel: 0,
+  energyLevel: 0,
+  // دوام کلنگ
+  pickDurability: 20,
+  maxPickDurability: 20,
+  pickBroken: false,
+  repairEndTime: 0,          // زمان پایان تعمیر
+  // cooldown
+  lastDig: 0,
+  completedTasks: {}, pendingTasks: {},
+  lastSave: Date.now(),
+  lastBox: 0, lastWheel: 0,
+  inviteCode: null
+};
+
+// ================= TOKENS PER DIG =================
+function getTokensPerDig() {
+  return 5 + (state.equipLevel * 5);
+}
+
+// ================= MAX ENERGY =================
+function getMaxEnergy() {
+  return Math.min(5000, 100 + (state.energyLevel * 10));
+}
+
+// ================= PICKAXE DURABILITY =================
+function getMaxPickDurability() {
+  return 20 + (state.equipLevel * 5);
+}
+
+// ================= REPAIR COST =================
+function getRepairCost() {
+  return 5 + Math.floor(state.equipLevel / 2) * 2;
+}
+
+// ================= REPAIR TIME =================
+function getRepairTime() {
+  return 60 + (state.equipLevel * 30); // ثانیه
+}
+
+// ================= ENERGY UPGRADE COST =================
+function getEnergyUpgradeCost() {
+  return Math.floor(100 * Math.pow(1.5, state.energyLevel));
+}
+
+// ================= EQUIP UPGRADE COST =================
+function getEquipCost() {
+  return Math.floor(100 * Math.pow(1.8, state.equipLevel));
+}
+
+// ================= IS REPAIRING =================
+function isRepairing() {
+  return state.pickBroken && state.repairEndTime > 0 && Date.now() < state.repairEndTime;
+}
+
+// ================= LOAD / SAVE =================
+function loadState() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (s) state = { ...state, ...JSON.parse(s) };
+  } catch(e) {}
+  if (!state.inviteCode) {
+    state.inviteCode = "MOUS" + Math.random().toString(36).substring(2, 8).toUpperCase();
+  }
+  const now = Date.now();
+  const offlineSec = Math.min((now - state.lastSave) / 1000, 60 * 60 * 8);
+  if (offlineSec > 10) {
+    state.energy = Math.min(getMaxEnergy(), state.energy + offlineSec * state.regenRate);
+  }
+  // check if repair finished while offline
+  if (state.pickBroken && state.repairEndTime && now >= state.repairEndTime) {
+    state.pickBroken = false;
+    state.repairEndTime = 0;
+    state.pickDurability = getMaxPickDurability();
+  }
+  state.lastSave = now;
+  state.maxEnergy = getMaxEnergy();
+  state.maxPickDurability = getMaxPickDurability();
+}
+function saveState() {
+  state.lastSave = Date.now();
+  state.maxEnergy = getMaxEnergy();
+  state.maxPickDurability = getMaxPickDurability();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// ================= RENDER LAND =================
+function renderLand() {
+  const ground = document.getElementById("ground");
+  ground.innerHTML = "";
+  const LAYERS = [
+    { name:"چمن",   icon:"🌱", color:"layer-grass",   depth:0  },
+    { name:"خاک",   icon:"🟫", color:"layer-dirt",    depth:5  },
+    { name:"سنگ",   icon:"🪨", color:"layer-stone",   depth:15 },
+    { name:"طلا",   icon:"🥇", color:"layer-gold",    depth:30 },
+    { name:"الماس", icon:"💎", color:"layer-diamond", depth:60 }
+  ];
+  let current = LAYERS[0];
+  for (const l of LAYERS) if (state.depth >= l.depth) current = l;
+  const idx = LAYERS.indexOf(current);
+  const visible = LAYERS.slice(idx, idx + 3);
+  const heights = [62, 25, 20];
+  visible.forEach((l, i) => {
+    const div = document.createElement("div");
+    div.className = "layer " + l.color;
+    let bottom = 0;
+    for (let j = 0; j < i; j++) bottom += heights[j];
+    div.style.bottom = bottom + "%";
+    div.style.height = heights[i] + "%";
+    const marker = document.createElement("div");
+    marker.className = "depth-marker";
+    marker.textContent = l.icon + " " + l.name + " (" + l.depth + "م)";
+    div.appendChild(marker);
+    ground.appendChild(div);
+  });
+  updateDigHole();
+}
+
+function updateDigHole() {
+  const hole = document.getElementById("digHole");
+  const depthInLayer = state.depth % 10;
+  const pct = Math.min(1, depthInLayer / 10);
+  hole.style.width = (40 + pct * 60) + "%";
+  hole.style.height = (10 + pct * 25) + "%";
+  hole.classList.add("active");
+}
+
+// ================= MOLE MOVEMENT =================
+let moleX = 50;
+let moleDir = 1;
+let moleSpeed = 0.4;
+let moleDigging = false;
+
+function moveMole() {
+  if (moleDigging) return;
+  moleX += moleDir * moleSpeed;
+  if (moleX > 80) { moleX = 80; moleDir = -1; }
+  if (moleX < 20) { moleX = 20; moleDir = 1; }
+  const wrap = document.getElementById("moleWrap");
+  wrap.style.left = moleX + "%";
+}
+setInterval(moveMole, 100);
+
+// ================= DIG =================
+const moleWrap = document.getElementById("moleWrap");
+moleWrap.addEventListener("click", (e) => {
+  dig(e);
+});
+
+function dig(e) {
+  const now = Date.now();
+  if (now - state.lastDig < 1500) {
+    toast("⏳ صبر کن! کلنگ در حال آماده‌سازی است");
+    return;
+  }
+  if (isRepairing()) {
+    toast("🔨 کلنگ در حال تعمیر است...");
+    return;
+  }
+  if (state.pickBroken && !isRepairing()) {
+    toast("💔 کلنگ شکسته! به تب ارتقا برو و تعمیر کن");
+    return;
+  }
+  if (state.energy < 1) {
+    toast("⚡ انرژی تمام شد! صبر کن یا ارتقا بده");
+    return;
+  }
+
+  state.energy -= 1;
+  state.lastDig = now;
+  state.pickDurability -= 1;
+
+  moleDigging = true;
+  moleWrap.classList.add("digging");
+
+  const wrap = document.getElementById("landWrap");
+  const rect = wrap.getBoundingClientRect();
+  const moleRect = moleWrap.getBoundingClientRect();
+  const x = moleRect.left - rect.left + moleRect.width/2;
+  const y = moleRect.top - rect.top + moleRect.height * 0.85;
+
+  // impact flash
+  const impact = document.createElement("div");
+  impact.className = "impact";
+  impact.style.left = (x - 20) + "px";
+  impact.style.top = (y - 20) + "px";
+  wrap.appendChild(impact);
+  setTimeout(() => impact.remove(), 350);
+
+  // dust
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement("div");
+    d.className = "dust";
+    d.textContent = "💨";
+    d.style.left = (x + Math.random()*20-10) + "px";
+    d.style.top = (y + Math.random()*10-5) + "px";
+    d.style.setProperty("--dx", (Math.random()*80-40) + "px");
+    d.style.setProperty("--dy", (-Math.random()*50-10) + "px");
+    wrap.appendChild(d);
+    setTimeout(() => d.remove(), 900);
+  }
+
+  // dirt
+  for (let i = 0; i < 4; i++) {
+    const d = document.createElement("div");
+    d.className = "dirt-fly";
+    d.textContent = "🟤";
+    d.style.left = x + "px";
+    d.style.top = y + "px";
+    d.style.setProperty("--dx", (Math.random()*100-50) + "px");
+    d.style.setProperty("--dy", (-Math.random()*60-20) + "px");
+    wrap.appendChild(d);
+    setTimeout(() => d.remove(), 800);
+  }
+
+  // cracks
+  for (let i = 0; i < 2; i++) {
+    const c = document.createElement("div");
+    c.className = "crack";
+    c.textContent = "✳";
+    c.style.left = (x + Math.random()*30-15) + "px";
+    c.style.top = (y + Math.random()*20-10) + "px";
+    c.style.color = "#3b1f0a";
+    wrap.appendChild(c);
+    setTimeout(() => c.remove(), 700);
+  }
+
+  // reward
+  const reward = getTokensPerDig();
+  state.balance += reward;
+  state.totalMined += reward;
+  state.depth += 1;
+
+  // coin pop
+  const c = document.createElement("div");
+  c.className = "coin-pop";
+  c.textContent = "+" + reward + " 🪙";
+  c.style.left = (x - 30) + "px";
+  c.style.top = (y - 30) + "px";
+  wrap.appendChild(c);
+  setTimeout(() => c.remove(), 1000);
+
+  setTimeout(() => {
+    moleWrap.classList.remove("digging");
+    moleDigging = false;
+  }, 400);
+
+  // check pick broken
+  if (state.pickDurability <= 0) {
+    state.pickDurability = 0;
+    state.pickBroken = true;
+    state.repairEndTime = 0;
+    moleWrap.classList.add("broken");
+    showModal("💔 کلنگ شکست!", `کلنگ تو شکست! به تب ارتقا برو و آن را تعمیر کن.\nهزینه تعمیر: ${getRepairCost()} توکن\nزمان تعمیر: ${Math.floor(getRepairTime()/60)} دقیقه`);
+  }
+
+  updateUI();
+  renderLand();
+  saveState();
+}
+
+// ================= UI =================
+function updateUI() {
+  document.getElementById("balance").textContent = Math.floor(state.balance).toLocaleString("fa-IR");
+  document.getElementById("level").textContent = state.level;
+
+  // dig info
+  document.getElementById("digDepth").textContent = Math.floor(state.depth);
+  document.getElementById("digTotal").textContent = Math.floor(state.totalMined).toLocaleString("fa-IR");
+
+  // equipment
+  const tokens = getTokensPerDig();
+  document.getElementById("equipLevelText").textContent = state.equipLevel;
+  document.getElementById("tokensPerDig").textContent = tokens;
+  const nextMilestone = (Math.floor(state.equipLevel / 5) + 1) * 5;
+  const prevMilestone = Math.floor(state.equipLevel / 5) * 5;
+  const progress = ((state.equipLevel - prevMilestone) / 5) * 100;
+  document.getElementById("equipFill").style.width = progress + "%";
+  const nextTokens = 5 + (nextMilestone * 5);
+  document.getElementById("equipNextText").textContent =
+    `در سطح ${nextMilestone} تجهیزات → ${nextTokens} توکن در هر کندن`;
+
+  // pickaxe durability
+  const maxPick = getMaxPickDurability();
+  state.maxPickDurability = maxPick;
+  document.getElementById("pickDurText").textContent = state.pickDurability;
+  document.getElementById("pickDurMaxText").textContent = maxPick;
+  const pickFill = document.getElementById("pickFill");
+  const pickPct = (state.pickDurability / maxPick) * 100;
+  pickFill.style.width = pickPct + "%";
+  pickFill.classList.remove("mid", "low");
+  if (pickPct < 30) pickFill.classList.add("low");
+  else if (pickPct < 60) pickFill.classList.add("mid");
+
+  // broken text
+  const brokenText = document.getElementById("pickBrokenText");
+  if (state.pickBroken) {
+    if (isRepairing()) {
+      const rem = Math.max(0, Math.ceil((state.repairEndTime - Date.now()) / 1000));
+      brokenText.style.display = "block";
+      brokenText.textContent = `🔨 در حال تعمیر... ${Math.floor(rem/60)}د ${rem%60}ث`;
+      brokenText.style.color = "#ffd700";
+    } else {
+      brokenText.style.display = "block";
+      brokenText.textContent = "💔 کلنگ شکسته! در تب ارتقا تعمیر کن";
+      brokenText.style.color = "#ef4444";
+    }
+  } else {
+    brokenText.style.display = "none";
+  }
+
+  // mole broken class
+  if (state.pickBroken) moleWrap.classList.add("broken");
+  else moleWrap.classList.remove("broken");
+
+  // energy
+  const maxEnergy = getMaxEnergy();
+  state.maxEnergy = maxEnergy;
+  document.getElementById("energyText").textContent = Math.floor(state.energy);
+  document.getElementById("energyMaxText").textContent = maxEnergy;
+  document.getElementById("energyFill").style.width = (state.energy / maxEnergy * 100) + "%";
+  document.getElementById("energyFill").classList.toggle("low", state.energy / maxEnergy < 0.25);
+
+  // stats
+  document.getElementById("statPower").textContent = tokens;
+  document.getElementById("statEquip").textContent = state.equipLevel;
+  document.getElementById("statDepth").textContent = Math.floor(state.depth);
+
+  checkLevelUp();
+}
+
+// ================= UPGRADES =================
+function renderUpgrades() {
+  const list = document.getElementById("upgradeList");
+  list.innerHTML = "";
+
+  // 1. Equipment upgrade
+  const cost = getEquipCost();
+  const canBuy = state.balance >= cost;
+  const currentTokens = getTokensPerDig();
+  const nextTokens = currentTokens + 5;
+  const nextDur = getMaxPickDurability() + 5;
+  const div = document.createElement("div");
+  div.className = "upgrade-card";
+  div.innerHTML = `
+    <div class="u-icon">⛏️</div>
+    <div class="u-info">
+      <div class="u-name">تجهیزات معدنچی</div>
+      <div class="u-desc">+۵ توکن هر کندن، +۵ دوام کلنگ</div>
+      <div class="u-lvl">سطح ${state.equipLevel} → ${currentTokens} توکن / ${nextTokens} توکن</div>
+      <div class="u-lvl">دوام کلنگ: ${getMaxPickDurability()} → ${nextDur}</div>
+      <div class="u-cost">💰 ${cost.toLocaleString("fa-IR")}</div>
+    </div>
+    <button onclick="buyUpgrade()" ${canBuy ? "" : "disabled"}>ارتقا</button>
+  `;
+  list.appendChild(div);
+
+  // 2. Energy upgrade
+  const eCost = getEnergyUpgradeCost();
+  const eCanBuy = state.balance >= eCost && getMaxEnergy() < 5000;
+  const curMax = getMaxEnergy();
+  const nextMax = Math.min(5000, curMax + 10);
+  const divE = document.createElement("div");
+  divE.className = "upgrade-card";
+  divE.innerHTML = `
+    <div class="u-icon">⚡</div>
+    <div class="u-info">
+      <div class="u-name">ظرفیت انرژی</div>
+      <div class="u-desc">+۱۰ انرژی (تا سقف ۵۰۰۰)</div>
+      <div class="u-lvl">سطح ${state.energyLevel} → ${curMax} / ${nextMax} انرژی</div>
+      <div class="u-cost">💰 ${eCost.toLocaleString("fa-IR")}</div>
+    </div>
+    <button onclick="buyEnergyUpgrade()" ${eCanBuy ? "" : "disabled"}>ارتقا</button>
+  `;
+  list.appendChild(divE);
+
+  // 3. Repair pickaxe — فقط وقتی شکسته یا دوام کم است
+  const maxDur = getMaxPickDurability();
+  if (state.pickBroken || state.pickDurability < maxDur) {
+    const rCost = getRepairCost();
+    const rTime = getRepairTime();
+    const repairing = isRepairing();
+
+    let btnText = "تعمیر";
+    let btnDisabled = false;
+    let descText = "دوام کم است";
+    let extraHtml = `<div class="u-lvl">دوام: ${state.pickDurability} / ${maxDur}</div>`;
+
+    if (state.pickBroken && !repairing) {
+      // شکسته، آماده تعمیر
+      btnText = "🔨 تعمیر";
+      descText = "کلنگ شکسته! روی تعمیر بزن";
+      extraHtml = `<div class="u-lvl">زمان تعمیر: ${Math.floor(rTime/60)}د ${rTime%60}ث</div>`;
+      if (state.balance < rCost) {
+        btnDisabled = true;
+        extraHtml += `<div class="u-desc" style="color:#ef4444">توکن کافی نیست!</div>`;
+      }
+    } else if (state.pickBroken && repairing) {
+      // در حال تعمیر
+      const rem = Math.max(0, Math.ceil((state.repairEndTime - Date.now()) / 1000));
+      btnText = `⏳ ${Math.floor(rem/60)}د ${rem%60}ث`;
+      descText = "در حال تعمیر...";
+      btnDisabled = true;
+      extraHtml = `<div class="u-lvl" style="color:#ffd700">لطفاً صبر کن...</div>`;
+    } else if (!state.pickBroken) {
+      // سالم ولی دوام کم — می‌شود تعمیر کرد
+      btnText = "🔨 تعمیر";
+      descText = "دوام کم است — تعمیرش کن";
+      if (state.balance < rCost) {
+        btnDisabled = true;
+        extraHtml += `<div class="u-desc" style="color:#ef4444">توکن کافی نیست!</div>`;
+      }
+    }
+
+    const div2 = document.createElement("div");
+    div2.className = "upgrade-card";
+    div2.innerHTML = `
+      <div class="u-icon">🔨</div>
+      <div class="u-info">
+        <div class="u-name">تعمیر کلنگ</div>
+        <div class="u-desc">${descText}</div>
+        ${extraHtml}
+        <div class="u-cost">💰 ${rCost.toLocaleString("fa-IR")}</div>
+      </div>
+      <button class="repair-btn" onclick="repairPick()" ${btnDisabled ? "disabled" : ""}>${btnText}</button>
+    `;
+    list.appendChild(div2);
+  }
+
+  // 4. Info card
+  const info = document.createElement("div");
+  info.className = "box-card";
+  info.style.background = "linear-gradient(135deg,#1e3a5c,#1a1a2e)";
+  info.style.borderColor = "#3b82f6";
+  info.innerHTML = `
+    <span class="b-icon" style="font-size:48px">💡</span>
+    <div class="b-title" style="color:#60a5fa">راهنما</div>
+    <div class="b-desc" style="text-align:right;line-height:1.8">
+      ⛏️ توکن هر کندن: <b style="color:#ffd700">${getTokensPerDig()}</b><br>
+      🔧 سطح تجهیزات: <b style="color:#ffd700">${state.equipLevel}</b><br>
+      💔 دوام کلنگ: <b style="color:#ffd700">${getMaxPickDurability()} ضربه</b><br>
+      ⚡ ظرفیت انرژی: <b style="color:#ffd700">${getMaxEnergy()}</b><br>
+      🔨 هزینه تعمیر: <b style="color:#ffd700">${getRepairCost()} توکن</b><br>
+      ⏳ زمان تعمیر: <b style="color:#ffd700">${Math.floor(getRepairTime()/60)}د ${getRepairTime()%60}ث</b>
+    </div>
+  `;
+  list.appendChild(info);
+}
+
+function buyUpgrade() {
+  const cost = getEquipCost();
+  if (state.balance < cost) { toast("توکن کافی نیست! 💰"); return; }
+  state.balance -= cost;
+  state.equipLevel += 1;
+  state.maxPickDurability = getMaxPickDurability();
+  state.pickDurability = state.maxPickDurability;
+  // اگر شکسته بود، درست شد
+  if (state.pickBroken) {
+    state.pickBroken = false;
+    state.repairEndTime = 0;
+  }
+  toast(`تجهیزات ارتقا یافت! ${getTokensPerDig()} توکن، دوام ${getMaxPickDurability()} ⛏️`);
+  updateUI();
+  renderUpgrades();
+  saveState();
+}
+
+function buyEnergyUpgrade() {
+  const cost = getEnergyUpgradeCost();
+  if (state.balance < cost) { toast("توکن کافی نیست! 💰"); return; }
+  if (getMaxEnergy() >= 5000) { toast("به سقف انرژی رسیدی! ⚡"); return; }
+  state.balance -= cost;
+  state.energyLevel += 1;
+  state.maxEnergy = getMaxEnergy();
+  state.energy = state.maxEnergy;
+  toast(`ظرفیت انرژی زیاد شد! حالا ${getMaxEnergy()} ⚡`);
+  updateUI();
+  renderUpgrades();
+  saveState();
+}
+
+// ✅ تعمیر کلنگ — اصلاح شد!
+function repairPick() {
+  const now = Date.now();
+
+  // اگر در حال تعمیر است، کاری نکن
+  if (isRepairing()) {
+    toast("🔨 کلنگ در حال تعمیر است...");
+    return;
+  }
+
+  // اگر شکسته نیست و دوامش هم پر است، نیازی به تعمیر نیست
+  const maxDur = getMaxPickDurability();
+  if (!state.pickBroken && state.pickDurability >= maxDur) {
+    toast("کلنگ سالم است! ✅");
+    return;
+  }
+
+  const cost = getRepairCost();
+  if (state.balance < cost) {
+    toast("توکن کافی نیست! 💰");
+    return;
+  }
+
+  // شروع تعمیر
+  state.balance -= cost;
+  state.pickBroken = true;             // در حال تعمیر
+  state.pickDurability = 0;
+  state.repairEndTime = now + getRepairTime() * 1000;
+
+  toast(`🔨 تعمیر شروع شد! ${Math.floor(getRepairTime()/60)} دقیقه صبر کن`);
+  updateUI();
+  renderUpgrades();
+  saveState();
+}
+
+// ================= TASKS =================
+const TASKS = [
+  { id:"tg_channel", icon:"📢", title:"عضویت در کانال تلگرام", reward:100, url:"https://t.me/MOUSETOKN", wait:5 },
+  { id:"x_follow",   icon:"🐦", title:"فالو در X (توییتر)",     reward:100, url:"https://x.com/MOUSETOKN", wait:5 },
+  { id:"yt_sub",     icon:"▶️", title:"سابسکرایب یوتیوب",        reward:100, url:"https://www.youtube.com/@MOUSETOKN", wait:5 },
+  { id:"ig_follow",  icon:"📸", title:"فالو اینستاگرام",         reward:100, url:"https://www.instagram.com/mousetokn", wait:5 },
+  { id:"invite_friend", icon:"👥", title:"دعوت از دوست",         reward:200, url:"", wait:0 },
+  { id:"daily_visit",   icon:"📅", title:"بازدید روزانه",        reward:50,  url:"", wait:0 },
+  { id:"equip_5",    icon:"🔧", title:"تجهیزات را به سطح ۵ برسان", reward:1000, url:"", wait:0, check: () => state.equipLevel >= 5 },
+  { id:"equip_10",   icon:"🔧", title:"تجهیزات را به سطح ۱۰ برسان", reward:3000, url:"", wait:0, check: () => state.equipLevel >= 10 },
+  { id:"equip_20",   icon:"🔧", title:"تجهیزات را به سطح ۲۰ برسان", reward:10000, url:"", wait:0, check: () => state.equipLevel >= 20 },
+  { id:"energy_10",  icon:"⚡", title:"انرژی را به سطح ۱۰ برسان",  reward:1000, url:"", wait:0, check: () => state.energyLevel >= 10 },
+  { id:"depth_10",   icon:"📏", title:"به عمق ۱۰ متر برس",       reward:500, url:"", wait:0, check: () => state.depth >= 10 },
+  { id:"depth_50",   icon:"📏", title:"به عمق ۵۰ متر برس",       reward:2000, url:"", wait:0, check: () => state.depth >= 50 },
+  { id:"depth_100",  icon:"📏", title:"به عمق ۱۰۰ متر برس",      reward:5000, url:"", wait:0, check: () => state.depth >= 100 }
+];
+function renderTasks() {
+  const list = document.getElementById("tasksList");
+  list.innerHTML = "";
+  TASKS.forEach(task => {
+    const done = state.completedTasks[task.id];
+    const pending = state.pendingTasks[task.id];
+    const checkPassed = task.check ? task.check() : true;
+    let btn;
+    if (done) btn = `<button class="t-btn" disabled style="background:#333;color:#666">✓</button>`;
+    else if (pending) {
+      const elapsed = (Date.now() - pending) / 1000;
+      if (elapsed >= task.wait) btn = `<button class="t-btn claim" onclick="claimTask('${task.id}')">🎁</button>`;
+      else btn = `<button class="t-btn" disabled>⏳ ${Math.ceil(task.wait - elapsed)}</button>`;
+    } else if (task.url) btn = `<button class="t-btn" onclick="startTask('${task.id}')">انجام</button>`;
+    else btn = `<button class="t-btn" onclick="startTask('${task.id}')" ${checkPassed ? "" : "disabled"}>انجام</button>`;
+    const div = document.createElement("div");
+    div.className = "task";
+    div.innerHTML = `
+      <div class="t-icon">${task.icon}</div>
+      <div class="t-info">
+        <div class="t-title">${task.title}</div>
+        <div class="t-reward">+${task.reward} MOUS</div>
+        ${!checkPassed && !done ? `<div class="t-desc">هنوز شرط کامل نشده</div>` : ""}
+      </div>
+      ${btn}
+    `;
+    list.appendChild(div);
+  });
+}
+function startTask(id) {
+  const task = TASKS.find(t => t.id === id);
+  if (!task) return;
+  if (task.url) window.open(task.url, "_blank");
+  state.pendingTasks[id] = Date.now();
+  renderTasks();
+  if (task.wait > 0) {
+    setTimeout(() => { if (state.pendingTasks[id]) { toast("پاداش آماده است! 🎁"); renderTasks(); } }, task.wait * 1000);
+  }
+}
+function claimTask(id) {
+  const task = TASKS.find(t => t.id === id);
+  if (!task || state.completedTasks[id]) return;
+  const pending = state.pendingTasks[id];
+  if (task.wait > 0 && (!pending || Date.now() - pending < task.wait * 1000)) { toast("هنوز زمان نگذشته! ⏳"); return; }
+  if (task.check && !task.check()) { toast("شرط ماموریت کامل نشده! ❌"); return; }
+  state.completedTasks[id] = true;
+  state.balance += task.reward;
+  delete state.pendingTasks[id];
+  toast(`+${task.reward} MOUS! 🎉`);
+  updateUI(); renderTasks(); saveState();
+}
+
+// ================= BOX =================
+function openBox() {
+  const now = Date.now(), cd = 24 * 60 * 60 * 1000;
+  if (state.lastBox && now - state.lastBox < cd) { toast(`⏳ ${formatTime(cd - (now - state.lastBox))} مانده`); return; }
+  const rewards = [50, 100, 150, 200, 300, 500, 1000];
+  const reward = rewards[Math.floor(Math.random() * rewards.length)];
+  state.balance += reward; state.lastBox = now;
+  showModal("🎁 جعبه شانس", `تبریک! ${reward} MOUS گرفتی!`);
+  updateUI(); saveState(); updateBoxUI();
+}
+function updateBoxUI() {
+  const now = Date.now(), cd = 24 * 60 * 60 * 1000;
+  const btn = document.getElementById("boxBtn"), desc = document.getElementById("boxDesc");
+  if (state.lastBox && now - state.lastBox < cd) {
+    const rem = cd - (now - state.lastBox);
+    btn.disabled = true; btn.textContent = `⏳ ${formatTime(rem)}`; desc.textContent = "بعدی: " + formatTime(rem);
+  } else { btn.disabled = false; btn.textContent = "باز کردن"; desc.textContent = "آماده! 🎉"; }
+}
+
+// ================= WHEEL =================
+let wheelSpinning = false;
+const WHEEL_PRIZES = [20, 50, 100, 150, 250, 500];
+function spinWheel() {
+  if (wheelSpinning) return;
+  const now = Date.now(), cd = 4 * 60 * 60 * 1000;
+  if (state.lastWheel && now - state.lastWheel < cd) { toast(`⏳ ${formatTime(cd - (now - state.lastWheel))} مانده`); return; }
+  wheelSpinning = true;
+  const wheel = document.getElementById("wheel");
+  const idx = Math.floor(Math.random() * WHEEL_PRIZES.length);
+  const sliceAngle = 360 / WHEEL_PRIZES.length;
+  const targetAngle = 360 * 5 + (sliceAngle * idx + sliceAngle / 2);
+  wheel.style.transform = `rotate(${targetAngle}deg)`;
+  setTimeout(() => {
+    const reward = WHEEL_PRIZES[idx];
+    state.balance += reward; state.lastWheel = Date.now();
+    showModal("🎡 چرخ شانس", `برنده شدی: ${reward} MOUS! 🎉`);
+    wheelSpinning = false;
+    updateUI(); saveState(); updateWheelUI();
+  }, 3100);
+}
+function updateWheelUI() {
+  const now = Date.now(), cd = 4 * 60 * 60 * 1000;
+  const btn = document.getElementById("wheelBtn"), cdText = document.getElementById("wheelCD");
+  if (state.lastWheel && now - state.lastWheel < cd) {
+    btn.disabled = true; btn.style.background = "#333"; btn.style.color = "#666";
+    cdText.textContent = "بعدی: " + formatTime(cd - (now - state.lastWheel));
+  } else {
+    btn.disabled = false; btn.style.background = "linear-gradient(135deg,#ffd700,#ff8c00)"; btn.style.color = "#000";
+    cdText.textContent = "آماده!";
+  }
+}
+
+// ================= INVITE =================
+function updateInvite() {
+  document.getElementById("inviteLink").textContent = `https://t.me/MOUSETOKN?start=${state.inviteCode}`;
+}
+function copyInvite() {
+  navigator.clipboard.writeText(`https://t.me/MOUSETOKN?start=${state.inviteCode}`).then(() => toast("لینک کپی شد! 📋"));
+}
+function renderLeaderboard() {
+  const board = document.getElementById("leaderboard");
+  const names = [
+    { n:"🐭 موش طلایی", b: 50000 }, { n:"⛏️ کاوشگر", b: 32000 },
+    { n:"💎 الماس‌یاب", b: 18000 }, { n:"🥇 قهرمان", b: 9000 },
+    { n:"🐀 موش کوچک", b: 4000 }, { n:"🏅 تازه‌کار", b: 1500 },
+    { n:"👤 تو", b: Math.floor(state.balance), me: true }
+  ].sort((a,b) => b.b - a.b);
+  board.innerHTML = "";
+  names.forEach((row, i) => {
+    const div = document.createElement("div");
+    div.className = "leader-row" + (row.me ? " me" : "");
+    div.innerHTML = `
+      <div class="leader-rank">#${i+1}</div>
+      <div class="leader-avatar">${row.n.split(" ")[0]}</div>
+      <div class="leader-name">${row.n.split(" ").slice(1).join(" ")}</div>
+      <div class="leader-bal">${row.b.toLocaleString("fa-IR")}</div>
+    `;
+    board.appendChild(div);
+  });
+}
+
+// ================= HELPERS =================
+function formatTime(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  if (h > 0) return `${h}س ${m}د`;
+  if (m > 0) return `${m}د ${sec}ث`;
+  return `${sec}ث`;
+}
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
+}
+function showModal(title, text) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalText").textContent = text;
+  document.getElementById("modalBg").classList.add("show");
+}
+function closeModal() { document.getElementById("modalBg").classList.remove("show"); }
+function switchTab(name, el) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-" + name).classList.add("active");
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  if (el) el.classList.add("active");
+  if (name === "land") renderLand();
+  if (name === "upgrade") renderUpgrades();
+  if (name === "tasks") renderTasks();
+  if (name === "box") { updateBoxUI(); updateWheelUI(); }
+  if (name === "invite") { updateInvite(); renderLeaderboard(); }
+}
+function checkLevelUp() {
+  const newLevel = Math.floor(Math.log2(state.balance / 100 + 1)) + 1;
+  if (newLevel > state.level) {
+    state.level = newLevel;
+    toast(`🎉 سطح ${newLevel} شدی!`);
+    document.getElementById("level").textContent = newLevel;
+  }
+}
+
+// ================= LOOP =================
+setInterval(() => {
+  if (state.energy < getMaxEnergy()) {
+    state.energy = Math.min(getMaxEnergy(), state.energy + state.regenRate);
+    updateUI();
+  }
+  // check repair completion
+  if (state.pickBroken && state.repairEndTime && Date.now() >= state.repairEndTime) {
+    state.pickBroken = false;
+    state.repairEndTime = 0;
+    state.pickDurability = getMaxPickDurability();
+    toast("✅ تعمیر کلنگ تمام شد!");
+    updateUI();
+    if (document.getElementById("page-upgrade").classList.contains("active")) renderUpgrades();
+    saveState();
+  }
+  // if on upgrade page, refresh to update repair timer
+  if (document.getElementById("page-upgrade").classList.contains("active")) {
+    renderUpgrades();
+  }
+}, 1000);
+setInterval(saveState, 5000);
+
+// ================= INIT =================
+loadState();
+updateUI();
+renderLand();
+renderUpgrades();
+renderTasks();
+updateBoxUI();
+updateWheelUI();
+updateInvite();
+renderLeaderboard();
+</script>
+</body>
+</html>
+<!-- در <head> -->
+<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+<div id="ton-connect-container"></div>
+<button id="payWithTonBtn" onclick="payWithTon()" disabled style="
+  background: linear-gradient(135deg,#0098ea,#0077b6);
+  color: #fff; border: none; padding: 14px;
+  border-radius: 12px; font-weight: bold; font-size: 15px;
+  cursor: pointer; width: 100%; font-family: inherit;
+  margin-bottom: 10px;
+">💎 اتصال کیف پول و پرداخت ۰.۳ TON</button>
+// ================= TON CONNECT =================
+const TON_RECEIVER = "UQCz9fbvgosBRXZcqhG7OIQ5v8EUwlkfwPbl336jloTNrJkt";
+const TON_AMOUNT = 0.3;
+
+let tonConnectUI = null;
+let userWallet = null;
+
+function initTonConnect() {
+  if (typeof TonConnectUI === "undefined") return;
+  
+  tonConnectUI = new TonConnectUI({
+    manifestUrl: window.location.origin + "/tonconnect-manifest.json"
+  });
+
+  tonConnectUI.onStatusChange((wallet) => {
+    if (wallet) {
+      userWallet = wallet.account.address;
+      document.getElementById("payWithTonBtn").disabled = false;
+      document.getElementById("payWithTonBtn").textContent = "💎 پرداخت ۰.۳ TON";
+      
+      // ذخیره کیف پول در بک‌اند
+      if (state.telegramId) {
+        fetch(`/api/user/${state.telegramId}/wallet`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ wallet: userWallet })
+        });
+      }
+    } else {
+      userWallet = null;
+      document.getElementById("payWithTonBtn").disabled = true;
+      document.getElementById("payWithTonBtn").textContent = "💎 اتصال کیف پول";
+    }
+  });
+}
+
+async function payWithTon() {
+  if (!tonConnectUI) {
+    toast("لطفاً ابتدا کیف پول را وصل کن");
+    return;
+  }
+
+  try {
+    const transaction = {
+      validUntil: Math.floor(Date.now() / 1000) + 300,
+      messages: [{
+        address: TON_RECEIVER,
+        amount: (TON_AMOUNT * 1e9).toString()
+      }]
+    };
+
+    const result = await tonConnectUI.sendTransaction(transaction);
+    
+    // ارسال BOC به بک‌اند
+    const response = await fetch("/api/payment/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        telegramId: state.telegramId,
+        boc: result.boc
+      })
+    });
+
+    const data = await response.json();
+    
+    if (data.verified) {
+      state.isActivated = true;
+      state.balance += 500;
+      saveState();
+      hidePaymentScreen();
+      showModal("✅ پرداخت تأیید شد!", "۵۰۰ MOUS پاداش گرفتی! 🎉");
+      updateUI();
+    } else {
+      toast("پرداخت در حال بررسی... لطفاً چند لحظه صبر کن");
+      // دوباره بررسی کن
+      setTimeout(checkPaymentFromBackend, 5000);
+    }
+  } catch (error) {
+    if (error.code === 300) {
+      toast("پرداخت لغو شد");
+    } else {
+      toast("خطا: " + error.message);
+    }
+  }
+}
+
+async function checkPaymentFromBackend() {
+  try {
+    const response = await fetch("/api/payment/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ telegramId: state.telegramId })
+    });
+    const data = await response.json();
+    if (data.verified) {
+      state.isActivated = true;
+      state.balance += 500;
+      saveState();
+      hidePaymentScreen();
+      showModal("✅ پرداخت تأیید شد!", "۵۰۰ MOUS پاداش گرفتی! 🎉");
+      updateUI();
+    }
+  } catch (error) {
+    console.error("Verify error:", error);
+  }
+}
+// در INIT
+function getTelegramId() {
+  if (window.Telegram && window.Telegram.WebApp) {
+    const user = window.Telegram.WebApp.initDataUnsafe?.user;
+    if (user) return user.id.toString();
+  }
+  // برای تست: یک ID ثابت
+  return "test_user_123";
+}
+
+state.telegramId = getTelegramId();
+async function loadUserFromBackend() {
+  try {
+    const response = await fetch(`/api/user/${state.telegramId}`);
+    const user = await response.json();
+    state.balance = user.balance;
+    state.isActivated = user.is_activated;
+    state.telegramId = user.telegram_id;
+    updateUI();
+  } catch (error) {
+    console.error("Load user error:", error);
+  }
+}
+
+// در INIT
+loadUserFromBackend();
+async function saveToBackend() {
+  if (!state.telegramId) return;
+  try {
+    await fetch("/api/game/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        telegramId: state.telegramId,
+        balance: state.balance,
+        equipLevel: state.equipLevel,
+        energyLevel: state.energyLevel,
+        depth: state.depth,
+        totalMined: state.totalMined
+      })
+    });
+  } catch (error) {
+    console.error("Save error:", error);
+  }
+}
+
+// در saveState
+function saveState() {
+  state.lastSave = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  saveToBackend(); // ذخیره در بک‌اند
+}
+const TASKS = [
+  // ... ماموریت‌های قبلی ...
+  { 
+    id: "ton_payment", 
+    icon: "💎", 
+    title: "پرداخت ۰.۳ TON (فعال‌سازی)", 
+    reward: 500, 
+    url: "", 
+    wait: 0, 
+    check: () => state.isActivated 
+  }
+];
